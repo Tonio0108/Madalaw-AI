@@ -1,4 +1,6 @@
 
+import logging
+
 from fastapi import APIRouter, HTTPException, status
 
 from app.schemas.prediction import (
@@ -11,6 +13,8 @@ from app.services.prediction_service import (
     ModelUnavailableError
 )
 
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -40,6 +44,7 @@ def predict(request: PredictionRequest):
         )
 
     except Exception:
+        logger.exception("Erreur pendant la prédiction.")
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Une erreur est survenue pendant la prédiction."

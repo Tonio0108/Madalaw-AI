@@ -1,8 +1,12 @@
 
 import json
-import joblib
+import logging
 from pathlib import Path
 
+import joblib
+
+
+logger = logging.getLogger(__name__)
 
 # Racine du projet MadaLaw AI
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -30,10 +34,20 @@ class PredictionService:
         if not MAPPING_PATH.exists():
             raise FileNotFoundError("Fichier label_mapping.json introuvable.")
 
-        model = joblib.load(MODEL_PATH)
+        try:
+            model = joblib.load(MODEL_PATH)
+        except Exception as error:
+            raise ValueError(
+                "Impossible de charger le fichier model.pkl."
+            ) from error
 
-        with open(MAPPING_PATH, "r", encoding="utf-8") as file:
-            mapping = json.load(file)
+        try:
+            with open(MAPPING_PATH, "r", encoding="utf-8") as file:
+                mapping = json.load(file)
+        except (OSError, json.JSONDecodeError) as error:
+            raise ValueError(
+                "Impossible de charger le fichier label_mapping.json."
+            ) from error
 
         if not hasattr(model, "predict"):
             raise ValueError("Le modèle doit posséder une méthode predict().")
@@ -43,8 +57,43 @@ class PredictionService:
                 "Le modèle doit posséder une méthode predict_proba()."
             )
 
+        self._validate_mapping(mapping)
+
         self.model = model
         self.mapping = mapping
+
+    @staticmethod
+    def _validate_mapping(mapping):
+        """Valide la structure du mapping juridique."""
+        if not isinstance(mapping, dict):
+            raise ValueError(
+                "Le mapping juridique doit être un objet JSON."
+            )
+
+        for category, info in mapping.items():
+            if not isinstance(category, str) or not category.strip():
+                raise ValueError(
+                    "Chaque catégorie du mapping doit être une chaîne non vide."
+                )
+
+            if not isinstance(info, dict):
+                raise ValueError(
+                    f"Le mapping de la catégorie '{category}' "
+                    "doit être un objet."
+                )
+
+            articles = info.get("articles")
+            if not isinstance(articles, list):
+                raise ValueError(
+                    f"Le champ 'articles' de la catégorie '{category}' "
+                    "doit être une liste."
+                )
+
+            if not all(isinstance(article, dict) for article in articles):
+                raise ValueError(
+                    f"Les articles de la catégorie '{category}' "
+                    "doivent être des objets."
+                )
 
     def is_ready(self):
         """Indique si le modèle est chargé."""
@@ -58,8 +107,19 @@ class PredictionService:
                 "Le modèle ML n'est pas encore disponible."
             )
 
-        prediction = self.model.predict([description])[0]
-        probabilities = self.model.predict_proba([description])[0]
+        try:
+            prediction = self.model.predict([description])[0]
+            probabilities = self.model.predict_proba([description])[0]
+        except Exception as error:
+            logger.exception("Erreur pendant l'exécution du modèle ML.")
+            raise RuntimeError(
+                "Erreur pendant l'exécution du modèle ML."
+            ) from error
+
+        if len(probabilities) == 0:
+            raise ValueError(
+                "Le modèle n'a retourné aucune probabilité."
+            )
 
         confidence = float(max(probabilities))
         category = str(prediction)
