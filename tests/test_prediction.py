@@ -185,13 +185,26 @@ def test_load_model_rejects_model_without_predict_proba(
         service.load_model()
 
 
-def test_load_model_loads_model_and_mapping(configured_service):
-    service, _, _ = configured_service
+def test_real_model_smoke_loads_and_predicts():
+    """Smoke test sur le vrai modèle et le vrai mapping livrés."""
+    service = PredictionService()
 
     service.load_model()
 
     assert service.is_ready()
-    assert service.mapping == MAPPING
+    assert service.mapping
+    assert set(service.mapping) == set(service.labels)
+
+    result = service.predict(
+        "Il a reproduit un livre sans l'autorisation de l'auteur."
+    )
+
+    assert result["predicted_category"] == "Contrefaçon d'œuvre de l'esprit"
+    assert result["confidence"] > 0.5
+    assert result["legal_references"]
+    reference = result["legal_references"][0]
+    assert reference["article_id"] == "Art. 426"
+    assert reference.get("texte_loi", "").strip()
 
 
 def test_predict_returns_expected_response(configured_service):
