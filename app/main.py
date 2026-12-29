@@ -41,4 +41,5 @@ app = mount_gradio_app(
     path="/",
     theme=gr.themes.Soft(),
     css=WEBUI_CSS,
+    footer_links=[],
 )

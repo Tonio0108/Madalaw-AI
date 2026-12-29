@@ -16,11 +16,9 @@ MIN_LENGTH = 20
 # Tu peux les modifier / en ajouter librement.
 # ---------------------------------------------------------------------------
 EXAMPLES = [
-    "Mon employeur ne m'a pas payé mon salaire depuis trois mois malgré mes relances répétées.",
-    "Mon voisin a construit un mur qui empiète sur ma parcelle sans mon autorisation.",
-    "J'ai signé un contrat de location mais le propriétaire refuse de me rembourser la caution.",
-    "Un client a acheté un produit chez moi et refuse de payer la facture depuis six mois.",
-    "Mon conjoint et moi souhaitons divorcer à l'amiable et partager nos biens.",
+    "Il a reproduit un livre sans l'autorisation de l'auteur.",
+    "Trois hommes ont cambriolé une maison habitée.",
+    "Un homme a vu son voisin se noyer et n'a rien fait alors qu'il pouvait l'aider sans danger.",
 ]
 
 # ---------------------------------------------------------------------------
@@ -40,7 +38,8 @@ CSS = """
 
 html, body {
     margin: 0 !important;
-    overflow: hidden !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
 }
 
 body {
@@ -51,15 +50,13 @@ body {
 .gradio-container {
     max-width: 100% !important;
     width: 100% !important;
+    height: auto !important;
     margin: 0 !important;
     padding: 0 !important;
     font-family: 'Inter', system-ui, sans-serif !important;
-    background:
-        radial-gradient(circle at 92% 8%, rgba(245, 211, 138, 0.28), transparent 42%),
-        radial-gradient(circle at 4% 92%, rgba(232, 205, 176, 0.28), transparent 42%),
-        #ffffff !important;
-    background-attachment: fixed !important;
+    background: #ffffff !important;
     min-height: 100vh !important;
+    overflow: visible !important;
     border-radius: 0 !important;
 }
 
@@ -67,374 +64,23 @@ body {
 .gradio-container .main {
     padding: 0 !important;
     max-width: 100% !important;
+    overflow: visible !important;
 }
 
-/* ---------- Page d'accueil (plein écran) ---------- */
+/* ---------- Accueil ---------- */
 #page-accueil {
-    height: 100vh;
-    min-height: 0;
-    overflow: hidden;
+    min-height: 100vh;
     margin-left: 32vw;
     width: 68vw;
+    padding: 40px 48px;
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    align-items: stretch;
     justify-content: center;
-    padding: 24px 48px;
-    box-sizing: border-box;
+    align-items: stretch;
+    gap: 16px;
 }
 
-.hero {
-    position: relative;
-    z-index: 2;
-    text-align: left;
-    padding: 0;
-    color: #3d2b1f;
-}
-
-.hero h1 {
-    font-size: 2.8rem;
-    font-weight: 800;
-    margin: 0 0 10px;
-    background: linear-gradient(90deg, #5c3a21, #a86b2d, #e0a800);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-}
-
-.hero p {
-    color: #6b5545;
-    font-size: 1.05rem;
-    max-width: 640px;
-    margin: 0;
-    line-height: 1.6;
-    text-align: left;
-}
-
-.features {
-    position: relative;
-    z-index: 2;
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
-    margin: 24px 0 18px;
-}
-
-.feature-card {
-    background: #ffffff;
-    border: none;
-    border-radius: 0;
-    padding: 18px;
-    text-align: left;
-    color: #3d2b1f;
-    box-shadow: 0 4px 14px rgba(92, 58, 33, 0.08);
-}
-
-.feature-card .icon {
-    color: #b8860b;
-    margin-bottom: 12px;
-    line-height: 0;
-}
-
-.feature-card h3 {
-    margin: 0 0 6px;
-    font-size: 1rem;
-    color: #5c3a21;
-    text-align: left;
-}
-
-.feature-card p {
-    margin: 0;
-    font-size: 0.9rem;
-    color: #8a7361;
-    line-height: 1.5;
-    text-align: left;
-}
-
-@media (max-width: 760px) {
-    .features { grid-template-columns: 1fr; }
-    .hero h1 { font-size: 2.2rem; }
-}
-
-/* ---------- Page d'analyse ---------- */
-#page-analyse {
-    overflow-y: auto;
-    max-height: 100vh;
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 10px 24px 8px;
-    box-sizing: border-box;
-}
-
-.topbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 8px;
-    color: #5c3a21;
-}
-
-.topbar-title {
-    font-size: 1.25rem;
-    font-weight: 700;
-    color: #5c3a21;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-}
-
-.topbar-icon {
-    width: 22px;
-    height: 22px;
-    object-fit: contain;
-    display: inline-block;
-}
-
-.card {
-    background: transparent !important;
-    border: none !important;
-    border-radius: 0 !important;
-    padding: 12px !important;
-    box-shadow: 0 4px 14px rgba(92, 58, 33, 0.10) !important;
-}
-
-.card label,
-.card .label-wrap,
-.card span[data-testid="block-info"] {
-    color: #000000 !important;
-    background: #ffffff !important;
-    border-radius: 0 !important;
-    padding: 3px 8px !important;
-    display: inline-block !important;
-}
-
-.card label {
-    font-weight: 700 !important;
-}
-
-.card textarea,
-.card input {
-    background: #f3f4f6 !important;
-    color: #1f2937 !important;
-    border: none !important;
-    border-radius: 0 !important;
-    outline: none !important;
-    box-shadow: none !important;
-}
-
-.card textarea:focus,
-.card input:focus {
-    outline: none !important;
-    box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.12) !important;
-    border: none !important;
-}
-
-#desc-field textarea,
-#cat-field textarea,
-#conf-field textarea {
-    background: #f3f4f6 !important;
-    color: #1f2937 !important;
-    box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.16) !important;
-}
-
-.result-box textarea,
-.result-box input {
-    background: #e5e7eb !important;
-    color: #1f2937 !important;
-    border: none !important;
-    font-weight: 600;
-    box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.12) !important;
-}
-
-.result-box .markdown {
-    color: #3d2b1f !important;
-}
-
-.gradio-container .markdown p,
-.gradio-container .markdown li {
-    color: #3d2b1f !important;
-}
-
-.gr-examples {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-}
-
-.gradio-container textarea,
-.gradio-container input {
-    outline: none !important;
-}
-
-.primary-btn {
-    background: #16a34a !important;
-    border: none !important;
-    color: #fff !important;
-    font-weight: 700 !important;
-    border-radius: 0 !important;
-    height: auto !important;
-    min-height: 0 !important;
-    padding: 0.3rem 1rem !important;
-    font-size: 0.9rem !important;
-    line-height: 1.2 !important;
-    box-shadow: 0 6px 18px rgba(22, 163, 74, 0.3) !important;
-    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease !important;
-}
-
-.primary-btn:hover {
-    background: #15803d !important;
-    transform: translateY(-1px);
-    box-shadow: 0 10px 24px rgba(22, 163, 74, 0.45) !important;
-}
-
-.secondary-btn {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    color: #5c3a21 !important;
-    border-radius: 0 !important;
-    width: auto !important;
-    min-width: 0 !important;
-    height: auto !important;
-    min-height: 0 !important;
-    padding: 0.15rem 0.9rem !important;
-    font-size: 0.85rem !important;
-    line-height: 1.1 !important;
-    margin: 0 !important;
-}
-
-#btn-retour {
-    position: fixed !important;
-    top: 22px !important;
-    right: 16px !important;
-    width: auto !important;
-    z-index: 30 !important;
-}
-
-.action-row {
-    gap: 8px !important;
-    align-items: center !important;
-    padding: 0 !important;
-}
-
-.action-row .primary-btn,
-.action-row .secondary-btn {
-    flex: 1 1 0 !important;
-    width: 0 !important;
-    min-width: 0 !important;
-    height: 42px !important;
-    min-height: 42px !important;
-    padding: 0.3rem 0.9rem !important;
-    box-sizing: border-box !important;
-    margin-left: 0 !important;
-}
-
-.action-row .secondary-btn {
-    background: #ffffff !important;
-    border: 1px solid #8b5e3c !important;
-    color: #5c3a21 !important;
-}
-
-.action-row .secondary-btn:hover {
-    background: #8b5e3c !important;
-    color: #ffffff !important;
-}
-
-.secondary-btn:hover {
-    background: transparent !important;
-    color: #dc2626 !important;
-    border: none !important;
-    box-shadow: none !important;
-}
-
-.back-row {
-    justify-content: flex-end !important;
-    padding: 0 !important;
-    margin-bottom: 4px !important;
-    min-height: 0 !important;
-}
-
-.cta-btn {
-    align-self: flex-end;
-    width: auto !important;
-    min-width: 0 !important;
-    background: #ffffff !important;
-    border: 1px solid #8b5e3c !important;
-    border-radius: 4px !important;
-    color: #5c3a21 !important;
-    font-weight: 700 !important;
-    font-size: 0.85rem !important;
-    padding: 0.35rem 0.9rem !important;
-    box-shadow: 0 4px 12px rgba(92, 58, 33, 0.16) !important;
-    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
-}
-
-.cta-btn:hover {
-    background: linear-gradient(90deg, #8b5e3c, #e0a800) !important;
-    border-color: #8b5e3c !important;
-    color: #ffffff !important;
-    box-shadow: 0 8px 22px rgba(92, 58, 33, 0.3) !important;
-}
-
-.footer-note {
-    position: fixed;
-    left: auto;
-    right: 16px;
-    bottom: 10px;
-    z-index: 20;
-    text-align: right;
-    color: #a08c78;
-    font-size: 0.8rem;
-    margin: 0;
-    pointer-events: none;
-}
-
-/* ---------- Blobs décoratifs (fond accueil) ---------- */
-.blobs {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    overflow: hidden;
-}
-
-.blob {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(80px);
-    opacity: 0.45;
-}
-
-.blob-1 {
-    width: 420px;
-    height: 420px;
-    background: #f5d38a;
-    top: -90px;
-    right: 6%;
-}
-
-.blob-2 {
-    width: 360px;
-    height: 360px;
-    background: #e8cdb0;
-    bottom: -70px;
-    right: 28%;
-}
-
-.blob-3 {
-    width: 280px;
-    height: 280px;
-    background: #f7e7c4;
-    top: 32%;
-    right: 48%;
-}
-
-#page-accueil > * {
-    position: relative;
-    z-index: 2;
-}
-
-/* ---------- Image décorative : panneau gauche plein écran ---------- */
 .corner-image {
     position: fixed;
     left: 0;
@@ -444,58 +90,293 @@ body {
     background: #ffffff;
     object-fit: contain;
     object-position: center;
-    border-radius: 0;
-    z-index: 10;
+    z-index: 1;
 }
 
-@media (max-width: 760px) {
-    #page-accueil {
-        margin-left: 0;
-        width: 100%;
-        height: auto;
-        padding-top: 240px;
-    }
-    .corner-image {
-        width: 100vw;
-        height: 220px;
-    }
-    .footer-note {
-        right: 8px;
-        text-align: right;
-    }
+.hero h1 {
+    margin: 0 0 10px;
+    font-size: 2.8rem;
+    font-weight: 800;
+    background: linear-gradient(90deg, #5c3a21, #a86b2d, #e0a800);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
 }
 
-/* ---------- Démo : mise en valeur + historique ---------- */
+.hero p {
+    margin: 0;
+    max-width: 640px;
+    color: #6b5545;
+    font-size: 1.05rem;
+    line-height: 1.6;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 22px 0 10px;
+}
+
+.feature-card {
+    background: #faf7f2;
+    border: 1px solid #eadfce;
+    border-radius: 8px;
+    padding: 14px;
+}
+
+.feature-card h3 {
+    margin: 0 0 6px;
+    font-size: 0.95rem;
+    color: #5c3a21;
+}
+
+.feature-card p {
+    margin: 0;
+    font-size: 0.86rem;
+    color: #8a7361;
+    line-height: 1.45;
+}
+
+.cta-btn {
+    align-self: flex-start;
+    width: auto !important;
+    min-width: 0 !important;
+    background: #8b5e3c !important;
+    border: none !important;
+    border-radius: 6px !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    font-size: 0.95rem !important;
+    padding: 0.55rem 1.2rem !important;
+    box-shadow: none !important;
+    transition: background 0.15s ease !important;
+}
+
+.cta-btn:hover {
+    background: #6f4a2f !important;
+    color: #ffffff !important;
+    transform: translateY(-1px);
+}
+
+/* ---------- Analyse ---------- */
 #page-analyse {
-    min-height: calc(100vh - 40px);
-    padding: 10px 24px 8px;
-}
-
-#page-analyse .card {
-    background: #ffffff !important;
-    box-shadow: 0 10px 28px rgba(92, 58, 33, 0.12) !important;
-    padding: 12px !important;
-    transition: box-shadow 0.2s ease;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 24px 28px;
+    box-sizing: border-box;
+    min-height: 100vh;
 }
 
 .topbar {
+    display: flex !important;
+    align-items: center !important;
     justify-content: flex-start !important;
-    gap: 12px !important;
-    margin-bottom: 8px !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    margin-bottom: 10px !important;
 }
 
 .topbar-title {
-    font-size: 1.35rem !important;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #5c3a21;
 }
 
-#btn-history {
-    position: fixed !important;
-    top: 22px !important;
-    right: 105px !important;
+.topbar-icon {
+    width: 22px;
+    height: 22px;
+    object-fit: contain;
+}
+
+.secondary-btn {
+    background: #ffffff !important;
+    border: 1px solid #c9b29a !important;
+    box-shadow: none !important;
+    color: #5c3a21 !important;
+    border-radius: 6px !important;
     width: auto !important;
-    z-index: 30 !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    padding: 0.35rem 0.75rem !important;
+    font-size: 0.85rem !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
 }
 
+.secondary-btn:hover {
+    background: #f5ece0 !important;
+    color: #5c3a21 !important;
+}
+
+#btn-history,
+#btn-retour {
+    position: static !important;
+    z-index: auto !important;
+}
+
+.analysis-layout {
+    align-items: stretch !important;
+    gap: 0 !important;
+}
+
+.analysis-input {
+    padding-right: 22px !important;
+}
+
+.analysis-result {
+    min-height: 440px;
+    border-left: 1px solid #eadfce;
+    padding-left: 24px !important;
+    padding-top: 2px !important;
+    box-sizing: border-box;
+}
+
+.card {
+    background: #ffffff !important;
+    border: 1px solid #eadfce !important;
+    border-radius: 8px !important;
+    padding: 14px !important;
+    box-shadow: 0 4px 14px rgba(92, 58, 33, 0.06) !important;
+    box-sizing: border-box !important;
+    min-width: 0 !important;
+}
+
+.analysis-card {
+    padding: 20px !important;
+}
+
+.card label,
+.card .label-wrap,
+.card span[data-testid="block-info"] {
+    color: #3d2b1f !important;
+    background: transparent !important;
+    padding: 0 0 4px !important;
+    font-weight: 700 !important;
+}
+
+.card textarea,
+.card input {
+    background: #f7f5f2 !important;
+    color: #1f2937 !important;
+    border: 1px solid #ded4c7 !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.card textarea:focus,
+.card input:focus {
+    border-color: #a86b2d !important;
+    box-shadow: 0 0 0 2px rgba(168, 107, 45, 0.15) !important;
+}
+
+.result-box {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.result-box .markdown,
+.gradio-container .markdown p,
+.gradio-container .markdown li {
+    color: #3d2b1f !important;
+    overflow-wrap: anywhere;
+}
+
+.desc-header {
+    align-items: center !important;
+    justify-content: flex-start !important;
+    flex-wrap: wrap !important;
+    gap: 8px !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    margin: 0 0 6px !important;
+}
+
+.desc-label {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: #3d2b1f;
+}
+
+.upload-row {
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    gap: 0 !important;
+    justify-content: flex-start !important;
+}
+
+#btn-upload,
+#btn-upload button {
+    width: auto !important;
+    max-width: 100% !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    background: #f7f5f2 !important;
+    border: 1px solid #c9b29a !important;
+    border-radius: 6px !important;
+    padding: 0.35rem 0.65rem !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    color: #5c3a21 !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+}
+
+#btn-upload:hover,
+#btn-upload button:hover {
+    background: #efe4d6 !important;
+    color: #5c3a21 !important;
+}
+
+.action-row {
+    gap: 8px !important;
+    align-items: center !important;
+    padding: 0 !important;
+    margin-top: 8px !important;
+}
+
+.action-row .primary-btn,
+.action-row .secondary-btn {
+    flex: 1 1 0 !important;
+    width: 0 !important;
+    min-width: 0 !important;
+    min-height: 40px !important;
+    padding: 0.4rem 0.8rem !important;
+    box-sizing: border-box !important;
+    margin: 0 !important;
+}
+
+.primary-btn {
+    background: #16a34a !important;
+    border: none !important;
+    color: #ffffff !important;
+    font-weight: 700 !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+}
+
+.primary-btn:hover {
+    background: #15803d !important;
+}
+
+.gr-examples {
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    margin-top: 14px !important;
+}
+
+/* ---------- Historique ---------- */
 #sidebar-overlay {
     position: fixed !important;
     inset: 0 !important;
@@ -505,7 +386,7 @@ body {
     margin: 0 !important;
     border: none !important;
     border-radius: 0 !important;
-    background: rgba(60, 40, 20, 0.18) !important;
+    background: rgba(60, 40, 20, 0.25) !important;
     z-index: 45 !important;
     min-width: 0 !important;
     box-shadow: none !important;
@@ -516,7 +397,7 @@ body {
     left: 0 !important;
     top: 0 !important;
     width: 320px !important;
-    max-width: 85vw !important;
+    max-width: 88vw !important;
     height: 100vh !important;
     background: #ffffff !important;
     box-shadow: 6px 0 24px rgba(92, 58, 33, 0.18) !important;
@@ -524,15 +405,9 @@ body {
     box-sizing: border-box !important;
     z-index: 50 !important;
     overflow-y: auto !important;
-    animation: slideInLeft 0.25s ease !important;
     display: flex !important;
     flex-direction: column !important;
     gap: 12px !important;
-}
-
-@keyframes slideInLeft {
-    from { transform: translateX(-100%); opacity: 0.5; }
-    to   { transform: translateX(0); opacity: 1; }
 }
 
 .sidebar-head {
@@ -568,89 +443,104 @@ body {
 }
 
 #history-dropdown label {
-    color: #000000 !important;
-    background: #f9f3ea !important;
+    color: #3d2b1f !important;
+    background: #f7f5f2 !important;
     padding: 8px 10px !important;
     margin: 0 !important;
     width: 100% !important;
     cursor: pointer !important;
-    border-radius: 0 !important;
+    border-radius: 6px !important;
     text-align: left !important;
-    transition: background 0.15s ease;
 }
 
 #history-dropdown label:hover {
-    background: #f0e2cd !important;
+    background: #efe4d6 !important;
 }
 
-.desc-header {
-    align-items: center !important;
-    justify-content: flex-start !important;
-    gap: 8px !important;
-    padding: 0 !important;
-    min-height: 0 !important;
-    margin: 0 0 4px !important;
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+    .analysis-layout {
+        flex-direction: column !important;
+    }
+
+    .analysis-layout > * {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 1 1 auto !important;
+    }
+
+    .analysis-input {
+        padding-right: 0 !important;
+    }
+
+    .analysis-result {
+        min-height: 0;
+        border-left: none;
+        border-top: 1px solid #eadfce;
+        padding-left: 0 !important;
+        padding-top: 20px !important;
+    }
 }
 
-#desc-field {
-    margin-top: 0 !important;
-}
+@media (max-width: 760px) {
+    #page-accueil {
+        min-height: 0;
+        margin-left: 0;
+        width: 100%;
+        padding: 16px;
+        justify-content: flex-start;
+    }
 
-.desc-label {
-    font-weight: 700;
-    font-size: 0.95rem;
-    color: #000000;
-    background: #ffffff;
-    padding: 3px 8px;
-    white-space: nowrap;
-}
+    .corner-image {
+        position: static;
+        width: 100%;
+        height: 150px;
+        margin-bottom: 8px;
+    }
 
-.upload-row {
-    padding: 0 !important;
-    margin: 0 !important;
-    min-height: 0 !important;
-    gap: 0 !important;
-    justify-content: flex-start !important;
-}
+    .hero h1 {
+        font-size: 2rem;
+    }
 
-#btn-upload,
-#btn-upload button {
-    width: 145px !important;
-    max-width: 145px !important;
-    min-width: 145px !important;
-    height: auto !important;
-    min-height: 0 !important;
-    background: #f9f3ea !important;
-    border: 1px solid #d9c3a5 !important;
-    border-radius: 4px !important;
-    padding: 0.14rem 0.55rem !important;
-    font-size: 0.78rem !important;
-    font-weight: 600 !important;
-    line-height: 1.1 !important;
-    box-shadow: 0 3px 10px rgba(92, 58, 33, 0.12) !important;
-    color: #5c3a21 !important;
-    margin: 0 !important;
-    transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease !important;
-}
+    .hero p {
+        font-size: 0.95rem;
+    }
 
-#btn-upload button::before {
-    content: "";
-    display: inline-block;
-    width: 16px;
-    height: 16px;
-    margin-right: 6px;
-    vertical-align: -3px;
-    background-color: currentColor;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='8' y1='13' x2='16' y2='13'/%3E%3Cline x1='8' y1='17' x2='13' y2='17'/%3E%3C/svg%3E") center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z'/%3E%3Cpolyline points='14 2 14 8 20 8'/%3E%3Cline x1='8' y1='13' x2='16' y2='13'/%3E%3Cline x1='8' y1='17' x2='13' y2='17'/%3E%3C/svg%3E") center / contain no-repeat;
-}
+    .features {
+        grid-template-columns: 1fr;
+        gap: 8px;
+        margin: 16px 0 8px;
+    }
 
-#btn-upload:hover,
-#btn-upload button:hover {
-    background: #8b5e3c !important;
-    border-color: #8b5e3c !important;
-    box-shadow: 0 6px 16px rgba(92, 58, 33, 0.25) !important;
-    color: #ffffff !important;
+    .feature-card {
+        padding: 12px;
+    }
+
+    #page-analyse {
+        min-height: 0;
+        padding: 12px 12px 24px;
+    }
+
+    .topbar-title {
+        flex: 1 1 100%;
+        font-size: 1.05rem;
+    }
+
+    #btn-history,
+    #btn-retour {
+        flex: 1 1 auto;
+    }
+
+    .action-row {
+        flex-wrap: wrap !important;
+    }
+
+    .action-row .primary-btn,
+    .action-row .secondary-btn {
+        flex: 1 1 100% !important;
+        width: 100% !important;
+    }
+
 }
 """
 
@@ -898,65 +788,26 @@ with gr.Blocks(title="MadaLaw AI") as demo:
         gr.HTML(
             f"""
             <img class="corner-image" src="{IMAGE_DATA_URI}" alt="MadaLaw AI" />
-            <div class="blobs">
-                <span class="blob blob-1"></span>
-                <span class="blob blob-2"></span>
-                <span class="blob blob-3"></span>
-            </div>
             <div class="hero">
                 <h1>MadaLaw AI</h1>
                 <p>
-                    Décrivez votre situation juridique en quelques phrases
-                    et obtenez une orientation claire avec les références
-                    légales correspondantes.
+                    Décrivez une situation juridique en quelques phrases
+                    et obtenez une orientation indicative avec les articles
+                    de loi associés.
                 </p>
             </div>
             <div class="features">
                 <div class="feature-card">
-                    <div class="icon">
-                        <svg viewBox="0 0 24 24" width="34" height="34" fill="none"
-                             stroke="currentColor" stroke-width="1.8"
-                             stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                            <polyline points="14 2 14 8 20 8"/>
-                            <line x1="8" y1="13" x2="16" y2="13"/>
-                            <line x1="8" y1="17" x2="13" y2="17"/>
-                        </svg>
-                    </div>
-                    <h3>Décrivez votre cas</h3>
-                    <p>Expliquez les faits simplement, comme vous les vivez.</p>
+                    <h3>1. Décrivez les faits</h3>
+                    <p>Expliquez simplement votre situation.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">
-                        <svg viewBox="0 0 24 24" width="34" height="34" fill="none"
-                             stroke="currentColor" stroke-width="1.8"
-                             stroke-linecap="round" stroke-linejoin="round">
-                            <rect x="4" y="4" width="16" height="16" rx="2"/>
-                            <rect x="9" y="9" width="6" height="6"/>
-                            <line x1="9" y1="1" x2="9" y2="4"/>
-                            <line x1="15" y1="1" x2="15" y2="4"/>
-                            <line x1="9" y1="20" x2="9" y2="23"/>
-                            <line x1="15" y1="20" x2="15" y2="23"/>
-                            <line x1="20" y1="9" x2="23" y2="9"/>
-                            <line x1="20" y1="15" x2="23" y2="15"/>
-                            <line x1="1" y1="9" x2="4" y2="9"/>
-                            <line x1="1" y1="15" x2="4" y2="15"/>
-                        </svg>
-                    </div>
-                    <h3>Analyse automatique</h3>
-                    <p>Le modèle identifie la catégorie juridique du litige.</p>
+                    <h3>2. Obtenez une analyse</h3>
+                    <p>Catégorie probable et niveau de confiance.</p>
                 </div>
                 <div class="feature-card">
-                    <div class="icon">
-                        <svg viewBox="0 0 24 24" width="34" height="34" fill="none"
-                             stroke="currentColor" stroke-width="1.8"
-                             stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
-                            <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
-                        </svg>
-                    </div>
-                    <h3>Références légales</h3>
-                    <p>Obtenez les articles de loi associés et leur niveau de confiance.</p>
+                    <h3>3. Consultez les références</h3>
+                    <p>Article, texte de loi, peine et amende associés.</p>
                 </div>
             </div>
             """
@@ -1017,47 +868,56 @@ with gr.Blocks(title="MadaLaw AI") as demo:
                 "</div>"
             )
 
-        with gr.Row():
-            with gr.Column(scale=3, elem_classes=["card"]):
-                with gr.Row(elem_classes=["desc-header"]):
-                    gr.HTML(
-                        '<div class="desc-label">Description du fait juridique</div>'
-                    )
-                    fichier_import = gr.UploadButton(
-                        "Charger un document",
-                        file_types=[".pdf", ".docx", ".txt"],
-                        type="filepath",
-                        elem_id="btn-upload",
-                        elem_classes=["secondary-btn"],
+        with gr.Column(elem_classes=["card", "analysis-card"]):
+            with gr.Row(elem_classes=["analysis-layout"]):
+                with gr.Column(scale=5, elem_classes=["analysis-input"]):
+                    with gr.Row(elem_classes=["desc-header"]):
+                        gr.HTML(
+                            '<div class="desc-label">Description du fait juridique</div>'
+                        )
+                        fichier_import = gr.UploadButton(
+                            "Charger un document",
+                            file_types=[".pdf", ".docx", ".txt"],
+                            type="filepath",
+                            elem_id="btn-upload",
+                            elem_classes=["secondary-btn"],
+                        )
+
+                    with gr.Row(elem_classes=["upload-row"]):
+                        description = gr.Textbox(
+                            elem_id="desc-field",
+                            show_label=False,
+                            placeholder=(
+                                "Expliquez votre situation "
+                                f"(minimum {MIN_LENGTH} caractères)..."
+                            ),
+                            lines=6,
+                            max_length=10000,
+                        )
+
+                    statut_import = gr.Markdown("")
+
+                    gr.Examples(
+                        examples=EXAMPLES,
+                        inputs=description,
+                        label="Exemples (cliquez pour remplir)",
                     )
 
-                with gr.Row(elem_classes=["upload-row"]):
-                    description = gr.Textbox(
-                        elem_id="desc-field",
-                        show_label=False,
-                        placeholder=(
-                            "Expliquez votre situation "
-                            f"(minimum {MIN_LENGTH} caractères)..."
-                        ),
-                        lines=13,
-                        max_length=10000,
-                    )
+                    with gr.Row(elem_classes=["action-row"]):
+                        analyser_button = gr.Button(
+                            "Analyser",
+                            variant="primary",
+                            elem_classes=["primary-btn"],
+                        )
+                        nouvelle_button = gr.Button(
+                            "↻ Nouvelle session",
+                            elem_classes=["secondary-btn"],
+                        )
 
-                statut_import = gr.Markdown("")
-
-                with gr.Row(elem_classes=["action-row"]):
-                    analyser_button = gr.Button(
-                        "Analyser",
-                        variant="primary",
-                        elem_classes=["primary-btn"],
-                    )
-                    nouvelle_button = gr.Button(
-                        "↻ Nouvelle session",
-                        elem_classes=["secondary-btn"],
-                    )
-
-            with gr.Column(scale=2):
-                with gr.Column(elem_classes=["card", "result-box"]):
+                with gr.Column(
+                    scale=6,
+                    elem_classes=["analysis-result", "result-box"],
+                ):
                     categorie = gr.Textbox(
                         elem_id="cat-field",
                         label="Catégorie prédite",
@@ -1070,18 +930,6 @@ with gr.Blocks(title="MadaLaw AI") as demo:
                     )
                     references = gr.Markdown(label="Références juridiques")
                     disclaimer = gr.Markdown()
-
-        gr.Examples(
-            examples=EXAMPLES,
-            inputs=description,
-            label="Exemples (cliquez pour remplir)",
-        )
-
-    gr.HTML(
-        '<div class="footer-note">'
-        "MadaLaw AI — projet académique • Interface de démonstration"
-        "</div>"
-    )
 
     # --- Navigation entre les pages ---
     commencer_button.click(
