@@ -9,3 +9,6 @@ mlflow
 evidently
 pytest
 httpx
+sentence-transformers
+pyyaml
+dvc

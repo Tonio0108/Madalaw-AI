@@ -1,0 +1,7 @@
+data:
+  cases: data/raw/cas.csv
+  articles: data/raw/articles.csv
+  test_size: 0.2
+  random_state: 42
+model:
+  C: 10.0
