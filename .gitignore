@@ -16,5 +16,4 @@ venv/
 
 # ML
 mlruns/
-*.pkl
 *.joblib
