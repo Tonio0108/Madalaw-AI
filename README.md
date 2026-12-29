@@ -77,6 +77,22 @@ Options principales : `--reference`, `--current` (CSV ou JSONL),
 stockées, l'analyse porte automatiquement sur les métriques numériques et
 catégorielles (confiance, longueur, catégorie, article).
 
+### UI Evidently (self-hosted, local)
+
+Pour visualiser les runs dans le dashboard Evidently, enregistre le snapshot
+dans un workspace local puis lance l'UI :
+
+```bash
+python monitoring/evidently_report.py \
+  --current monitoring/predictions.jsonl \
+  --workspace monitoring/workspace
+
+evidently ui --workspace monitoring/workspace
+```
+
+L'interface est ensuite disponible sur <http://localhost:8000> (port par
+défaut Evidently).
+
 Sur Render Free, le système de fichiers est éphémère : les fichiers
 `monitoring/` ne sont pas inclus dans l'image Docker et les événements
 doivent être collectés depuis les logs Render ou un stockage externe pour

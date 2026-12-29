@@ -21,3 +21,4 @@ mlruns/
 # Monitoring
 monitoring/predictions.jsonl
 monitoring/reports/
+monitoring/workspace/
