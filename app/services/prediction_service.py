@@ -274,9 +274,11 @@ class PredictionService:
     def _to_builtin(value):
         if hasattr(value, "item"):
             try:
-                return value.item()
+                value = value.item()
             except (AttributeError, ValueError):
                 pass
+        if isinstance(value, float) and not math.isfinite(value):
+            return None
         return value
 
     def _get_article(self, label):

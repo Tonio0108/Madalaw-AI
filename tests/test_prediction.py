@@ -1,4 +1,5 @@
 import json
+from pathlib import Path
 
 import pandas as pd
 import pytest
@@ -518,3 +519,48 @@ def test_load_model_rejects_invalid_bundled_artifact(
 
     with pytest.raises(ValueError, match=expected_message):
         service.load_model()
+
+
+def test_predict_bundled_converts_nan_values_to_none(bundled_service):
+    service, artifact, _ = bundled_service
+    artifact["articles"] = {
+        "Art. 426": {
+            "categorie_infraction": "Contrefaçon d'œuvre de l'esprit",
+            "texte_loi": "Extrait de test.",
+            "amende": float("nan"),
+        }
+    }
+    service.load_model()
+
+    result = service.predict("Une description juridique de test.")
+
+    assert result["legal_references"][0]["amende"] is None
+
+
+def test_label_mapping_is_aligned_with_corpus_labels():
+    project_root = Path(__file__).resolve().parents[1]
+    mapping_path = project_root / "models" / "label_mapping.json"
+    cases_path = (
+        project_root
+        / "models"
+        / "Training"
+        / "data"
+        / "raw"
+        / "cas.csv"
+    )
+
+    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
+    cases = pd.read_csv(cases_path, dtype=str, keep_default_na=False)
+    expected_labels = set(cases["articles"])
+
+    assert set(mapping) == expected_labels
+    assert "à compléter" not in json.dumps(mapping, ensure_ascii=False)
+
+    for label, info in mapping.items():
+        references = info["articles"]
+        assert references
+        reference = references[0]
+        assert reference["article_id"] == label
+        assert reference["texte_loi"].strip()
+        assert reference["categorie_infraction"].strip()
+        assert reference["amende"] not in {"", "nan", "NaN", "None"}
