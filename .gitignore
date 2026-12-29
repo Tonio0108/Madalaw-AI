@@ -1,2 +1,20 @@
-.venv
-.github
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environnement
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+
+# Secrets
+.env
+
+# ML
+mlruns/
+*.pkl
+*.joblib
