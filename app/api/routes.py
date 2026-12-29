@@ -1,11 +1,15 @@
-from fastapi import APIRouter, HTTPException
+
+from fastapi import APIRouter, HTTPException, status
 
 from app.schemas.prediction import (
     PredictionRequest,
     PredictionResponse
 )
 
-from app.services.prediction_service import prediction_service
+from app.services.prediction_service import (
+    prediction_service,
+    ModelUnavailableError
+)
 
 
 router = APIRouter()
@@ -15,7 +19,8 @@ router = APIRouter()
 def health():
     return {
         "status": "ok",
-        "service": "MadaLaw AI"
+        "service": "MadaLaw AI",
+        "model_ready": prediction_service.is_ready()
     }
 
 
@@ -26,14 +31,16 @@ def health():
 def predict(request: PredictionRequest):
 
     try:
-        result = prediction_service.predict(
-            request.description
+        return prediction_service.predict(request.description)
+
+    except ModelUnavailableError as error:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=str(error)
         )
 
-        return result
-
-    except Exception as error:
+    except Exception:
         raise HTTPException(
-            status_code=500,
-            detail=str(error)
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Une erreur est survenue pendant la prédiction."
         )
