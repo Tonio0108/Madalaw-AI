@@ -5,9 +5,10 @@ from pathlib import Path
 import gradio as gr
 import requests
 
+PORT = os.environ.get("PORT", "8000")
 API_URL = os.environ.get(
     "MADALAW_API_URL",
-    "http://127.0.0.1:8000/api/v1/predict",
+    f"http://127.0.0.1:{PORT}/api/v1/predict",
 )
 MIN_LENGTH = 20
 

@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: madalaw-ai
+    runtime: docker
+    plan: free
+    region: frankfurt
+    branch: develop
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/v1/health
