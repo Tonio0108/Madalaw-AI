@@ -1,0 +1,4 @@
+# Dépendances du monitoring ML (Evidently).
+# À installer en complément de l'environnement runtime :
+#   pip install -r requirements-docker.txt -r requirements-monitoring.txt
+evidently==0.7.23

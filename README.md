@@ -32,7 +32,7 @@ L'interface est disponible sur <http://localhost:8000/>.
 Le service est décrit dans `render.yaml` :
 
 - runtime Docker, plan `free`, région `frankfurt` ;
-- branche déployée : `develop` ;
+- branche déployée : `main` ;
 - health check : `/api/v1/health` ;
 - `autoDeployTrigger: checksPass` : Render ne redéploie qu'après le succès de
   la CI GitHub Actions (`.github/workflows/ci.yml`).
@@ -46,6 +46,42 @@ Note : sur l'offre gratuite, le service s'endort après une période
 d'inactivité ; la première requête suivante peut prendre quelques dizaines de
 secondes (cold start).
 
+## Monitoring Evidently
+
+Chaque prédiction réussie émet un événement JSON dans les logs
+(`PREDICTION_EVENT`) avec la catégorie prédite, la confiance, l'article
+associé, la longueur du texte, le nombre de mots et la latence. Le texte
+juridique brut n'est **pas** journalisé par défaut.
+
+Variables d'environnement optionnelles :
+
+- `MADALAW_PREDICTION_LOG=/chemin/predictions.jsonl` : enregistre aussi les
+  événements dans un fichier JSONL (utile en local ou sur un volume
+  persistant) ;
+- `MADALAW_PREDICTION_LOG_TEXT=1` : ajoute le texte brut dans l'événement
+  (à réserver au débogage / à un stockage sécurisé).
+
+Le rapport de dérive Evidently compare le corpus de référence
+(`models/Training/data/raw/cas.csv`) aux prédictions observées :
+
+```bash
+pip install -r requirements-docker.txt -r requirements-monitoring.txt
+python monitoring/evidently_report.py \
+  --current monitoring/predictions.jsonl
+```
+
+Options principales : `--reference`, `--current` (CSV ou JSONL),
+`--output` (HTML, défaut `monitoring/reports/drift_report.html`),
+`--summary` (JSON, défaut `monitoring/reports/drift_summary.json`) et
+`--no-text` pour exclure le texte brut de l'analyse. Sans descriptions
+stockées, l'analyse porte automatiquement sur les métriques numériques et
+catégorielles (confiance, longueur, catégorie, article).
+
+Sur Render Free, le système de fichiers est éphémère : les fichiers
+`monitoring/` ne sont pas inclus dans l'image Docker et les événements
+doivent être collectés depuis les logs Render ou un stockage externe pour
+être analysés hors ligne.
+
 ## Tests
 
 ```bash
@@ -53,7 +89,7 @@ pip install -r requirements-ci.txt
 python -m pytest -v
 ```
 
-La CI GitHub Actions installe `requirements-ci.txt` et lance la suite sur
-chaque push et pull request vers `main` et `develop`. Elle inclut un smoke
-test qui charge le modèle réel (`models/Training/model.pkl`) et le mapping
-(`models/label_mapping.json`).
+La CI GitHub Actions installe `requirements-ci.txt` (qui inclut Evidently) et
+lance la suite sur chaque push et pull request vers `main` et `develop`. Elle
+inclut un smoke test qui charge le modèle réel
+(`models/Training/model.pkl`) et le mapping (`models/label_mapping.json`).

@@ -12,22 +12,12 @@ API_URL = os.environ.get(
 )
 MIN_LENGTH = 20
 
-# ---------------------------------------------------------------------------
-# Exemples de faits juridiques affichés dans l'interface.
-# Tu peux les modifier / en ajouter librement.
-# ---------------------------------------------------------------------------
 EXAMPLES = [
     "Il a reproduit un livre sans l'autorisation de l'auteur.",
     "Trois hommes ont cambriolé une maison habitée.",
     "Un homme a vu son voisin se noyer et n'a rien fait alors qu'il pouvait l'aider sans danger.",
 ]
 
-# ---------------------------------------------------------------------------
-# Styles personnalisés (fond, cartes, typographie).
-# Le fond utilise l'image interfacegradio/image/balance.jpg.
-# Pour changer d'image : remplace le fichier balance.jpg
-# (ou modifie IMAGE_PATH ci-dessous).
-# ---------------------------------------------------------------------------
 IMAGE_PATH = Path(__file__).parent / "image" / "balance.avif"
 IMAGE_DATA_URI = (
     "data:image/avif;base64,"
@@ -177,6 +167,7 @@ body {
     flex-wrap: wrap !important;
     gap: 8px !important;
     margin-bottom: 10px !important;
+    padding-right: 124px !important;
 }
 
 .topbar-title {
@@ -220,6 +211,58 @@ body {
 #btn-retour {
     position: static !important;
     z-index: auto !important;
+}
+
+footer[aria-label="Gradio footer navigation"] {
+    position: fixed !important;
+    top: 14px !important;
+    right: max(14px, calc((100vw - 1200px) / 2 + 24px)) !important;
+    left: auto !important;
+    bottom: auto !important;
+    z-index: 60 !important;
+    display: flex !important;
+    align-items: center !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: transparent !important;
+    border: none !important;
+    gap: 0 !important;
+}
+
+footer[aria-label="Gradio footer navigation"] .divider {
+    display: none !important;
+}
+
+footer[aria-label="Gradio footer navigation"] button.settings {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 6px !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0.35rem 0.75rem !important;
+    background: #ffffff !important;
+    border: 1px solid #c9b29a !important;
+    border-radius: 6px !important;
+    box-shadow: none !important;
+    color: #5c3a21 !important;
+    font-size: 0.85rem !important;
+    font-weight: 500 !important;
+    line-height: 1.2 !important;
+    cursor: pointer !important;
+}
+
+footer[aria-label="Gradio footer navigation"] button.settings:hover {
+    background: #f5ece0 !important;
+    color: #5c3a21 !important;
+}
+
+footer[aria-label="Gradio footer navigation"] button.settings img {
+    width: 14px !important;
+    height: 14px !important;
 }
 
 .analysis-layout {
@@ -522,9 +565,25 @@ body {
         padding: 12px 12px 24px;
     }
 
+    .topbar {
+        padding-right: 0 !important;
+    }
+
     .topbar-title {
         flex: 1 1 100%;
+        box-sizing: border-box;
+        padding-right: 116px;
         font-size: 1.05rem;
+    }
+
+    footer[aria-label="Gradio footer navigation"] {
+        top: 10px !important;
+        right: 10px !important;
+    }
+
+    footer[aria-label="Gradio footer navigation"] button.settings {
+        padding: 0.35rem 0.5rem !important;
+        font-size: 0.78rem !important;
     }
 
     #btn-history,

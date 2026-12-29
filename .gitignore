@@ -17,3 +17,7 @@ venv/
 # ML
 mlruns/
 *.joblib
+
+# Monitoring
+monitoring/predictions.jsonl
+monitoring/reports/
