@@ -1,18 +1,21 @@
+# syntax=docker/dockerfile:1
+
 FROM python:3.12-slim
 
 WORKDIR /app
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 COPY requirements-docker.txt .
 
-RUN pip install --no-cache-dir --timeout 120 --retries 5 \
-    -r requirements-docker.txt \
+RUN --mount=type=cache,target=/root/.cache/pip \
+    pip install --timeout 120 --retries 5 -r requirements-docker.txt \
     && useradd --create-home --uid 10001 appuser
 
 COPY app/ ./app/
+COPY interfacegradio/ ./interfacegradio/
 COPY models/ ./models/
 
 USER appuser

@@ -1,10 +1,14 @@
 import logging
 from contextlib import asynccontextmanager
 
+import gradio as gr
 from fastapi import FastAPI
+from gradio import mount_gradio_app
 
 from app.api.routes import router
 from app.services.prediction_service import prediction_service
+from interfacegradio.app import CSS as WEBUI_CSS
+from interfacegradio.app import demo as webui_demo
 
 
 logger = logging.getLogger(__name__)
@@ -30,3 +34,11 @@ app = FastAPI(
 )
 
 app.include_router(router, prefix="/api/v1")
+
+app = mount_gradio_app(
+    app,
+    webui_demo,
+    path="/",
+    theme=gr.themes.Soft(),
+    css=WEBUI_CSS,
+)

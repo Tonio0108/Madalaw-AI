@@ -1,9 +1,14 @@
 import base64
+import os
 from pathlib import Path
 
 import gradio as gr
+import requests
 
-API_URL = "http://127.0.0.1:8000/api/v1/predict"
+API_URL = os.environ.get(
+    "MADALAW_API_URL",
+    "http://127.0.0.1:8000/api/v1/predict",
+)
 MIN_LENGTH = 20
 
 # ---------------------------------------------------------------------------
@@ -17,22 +22,6 @@ EXAMPLES = [
     "Un client a acheté un produit chez moi et refuse de payer la facture depuis six mois.",
     "Mon conjoint et moi souhaitons divorcer à l'amiable et partager nos biens.",
 ]
-
-# Résultat simulé (MOCK) tant que le backend n'est pas branché.
-# À SUPPRIMER quand tu relieras la vraie API.
-MOCK_RESULT = {
-    "description": "",
-    "predicted_category": "Exemple de catégorie (à remplacer)",
-    "confidence": 0.87,
-    "legal_references": [
-        {"code": "Code du travail", "article": "Article 123 (exemple)"},
-        {"code": "Loi n° 2003-011", "article": "Article 45 (exemple)"},
-    ],
-    "disclaimer": (
-        "Cette prédiction est indicative. Les références juridiques doivent "
-        "être vérifiées dans leur version officielle en vigueur."
-    ),
-}
 
 # ---------------------------------------------------------------------------
 # Styles personnalisés (fond, cartes, typographie).
@@ -674,12 +663,39 @@ def _format_result(result):
 
     references = result.get("legal_references", [])
     if references:
-        refs_md = "\n".join(
-            f"- **{ref.get('code', 'Référence')}** : {ref.get('article', ref)}"
-            if isinstance(ref, dict)
-            else f"- {ref}"
-            for ref in references
-        )
+        lignes = []
+        for ref in references:
+            if isinstance(ref, dict):
+                article_id = (
+                    ref.get("article_id")
+                    or ref.get("article")
+                    or "Référence"
+                )
+                categorie_ref = (
+                    ref.get("categorie_infraction") or ref.get("code") or ""
+                )
+                titre = f"- **{article_id}**"
+                if categorie_ref:
+                    titre += f" — {categorie_ref}"
+                lignes.append(titre)
+                if ref.get("titre_section"):
+                    lignes.append(f"  - Section : {ref['titre_section']}")
+                if ref.get("texte_loi"):
+                    lignes.append(f"  - Texte : {ref['texte_loi']}")
+                if ref.get("peine_principale"):
+                    lignes.append(
+                        f"  - Peine : {ref['peine_principale']}"
+                    )
+                amende = ref.get("amende")
+                if amende and amende not in {"N/A", "nan", "None"}:
+                    lignes.append(f"  - Amende : {amende}")
+                if ref.get("type_sanction"):
+                    lignes.append(
+                        f"  - Type de sanction : {ref['type_sanction']}"
+                    )
+            else:
+                lignes.append(f"- {ref}")
+        refs_md = "\n".join(lignes)
     else:
         refs_md = "Aucune référence disponible."
 
@@ -688,12 +704,7 @@ def _format_result(result):
 
 
 def analyser(description, history):
-    """
-    Fonction appelée quand l'utilisateur clique sur "Analyser".
-
-    Pour l'instant elle renvoie un résultat fictif (MOCK_RESULT).
-    Plus tard, on la reliera à l'API FastAPI (POST /api/v1/predict).
-    """
+    """Envoie la description à l'API FastAPI et affiche le résultat."""
     description = (description or "").strip()
 
     if len(description) < MIN_LENGTH:
@@ -701,26 +712,33 @@ def analyser(description, history):
             f"La description doit contenir au moins {MIN_LENGTH} caractères."
         )
 
-    # =====================================================================
-    # ZONE À MODIFIER POUR RELIER LE BACKEND (quand l'API sera prête)
-    # ---------------------------------------------------------------------
-    # Décommente les lignes ci-dessous et supprime le bloc MOCK plus bas.
-    #
-    # import requests
-    #
-    # response = requests.post(
-    #     API_URL,
-    #     json={"description": description},
-    #     timeout=30,
-    # )
-    # response.raise_for_status()
-    # result = response.json()
-    # =====================================================================
+    try:
+        response = requests.post(
+            API_URL,
+            json={"description": description},
+            timeout=30,
+        )
+    except requests.RequestException as error:
+        raise gr.Error(
+            "Impossible de contacter le service d'analyse. "
+            "Réessayez dans quelques instants."
+        ) from error
 
-    # --- Bloc MOCK (données simulées) : à supprimer après branchement ---
-    result = dict(MOCK_RESULT)
+    if response.status_code == 422:
+        raise gr.Error(
+            "La description est invalide. Vérifiez sa longueur."
+        )
+    if response.status_code == 503:
+        raise gr.Error(
+            "Le modèle n'est pas disponible pour le moment."
+        )
+    if response.status_code != 200:
+        raise gr.Error(
+            "Une erreur est survenue pendant l'analyse."
+        )
+
+    result = response.json()
     result["description"] = description
-    # --- Fin du bloc MOCK ------------------------------------------------
 
     categorie, confiance, refs_md, disclaimer = _format_result(result)
 
