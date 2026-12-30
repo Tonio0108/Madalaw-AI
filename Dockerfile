@@ -9,15 +9,17 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     PORT=7860
 
-COPY requirements-docker.txt .
+COPY requirements-docker.txt requirements-monitoring.txt ./
 
 RUN --mount=type=cache,target=/root/.cache/pip \
-    pip install --timeout 120 --retries 5 -r requirements-docker.txt \
+    pip install --timeout 120 --retries 5 \
+        -r requirements-docker.txt -r requirements-monitoring.txt \
     && useradd --create-home --uid 10001 appuser
 
 COPY app/ ./app/
 COPY interfacegradio/ ./interfacegradio/
 COPY models/ ./models/
+COPY monitoring/ ./monitoring/
 
 USER appuser
 

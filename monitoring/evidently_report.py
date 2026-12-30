@@ -11,6 +11,7 @@ import argparse
 import json
 import sys
 from datetime import datetime, timezone
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
@@ -155,6 +156,18 @@ def _predict_texts(texts: pd.Series) -> dict[str, list]:
         "confidence": confidences,
         "article_id": article_ids,
     }
+
+
+@lru_cache(maxsize=4)
+def _prepare_reference_cached(path_str: str, mtime_ns: int) -> pd.DataFrame:
+    path = Path(path_str)
+    return prepare_frame(load_frame(path), str(path))
+
+
+def _prepare_reference(path: Path) -> pd.DataFrame:
+    resolved = path.resolve()
+    mtime_ns = resolved.stat().st_mtime_ns
+    return _prepare_reference_cached(str(resolved), mtime_ns).copy()
 
 
 def prepare_frame(frame: pd.DataFrame, source_name: str) -> pd.DataFrame:
@@ -369,9 +382,7 @@ def generate_drift_report(
     output_summary = Path(output_summary)
     workspace_path = Path(workspace_path) if workspace_path else None
 
-    reference = prepare_frame(
-        load_frame(reference_path), str(reference_path)
-    )
+    reference = _prepare_reference(reference_path)
     current = prepare_frame(load_frame(current_path), str(current_path))
 
     text_columns, numeric_columns, categorical_columns = select_features(

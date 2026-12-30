@@ -61,42 +61,65 @@ Variables d'environnement optionnelles :
 - `MADALAW_PREDICTION_LOG_TEXT=1` : ajoute le texte brut dans l'événement
   (à réserver au débogage / à un stockage sécurisé).
 
-Le rapport de dérive Evidently compare le corpus de référence
-(`models/Training/data/raw/cas.csv`) aux prédictions observées :
+### Stockage persistant Backblaze B2 (S3 compatible)
+
+Sur Render Free, le disque du conteneur est éphémère. Pour conserver les
+événements de prédiction, le service écrit dans un bucket **Backblaze B2
+privé** (offre gratuite 10 Go, sans carte bancaire) via l'API S3.
+
+Variables d'environnement à définir sur Render (ne jamais commiter les clés) :
+
+- `MADALAW_S3_ENDPOINT_URL=https://s3.<region>.backblazeb2.com`
+- `MADALAW_S3_KEY_ID=<keyID>`
+- `MADALAW_S3_APP_KEY=<applicationKey>`
+- `MADALAW_S3_BUCKET=<nom-du-bucket>`
+- `MADALAW_S3_REGION=<region>` (optionnel, déduit de l'endpoint)
+- `MADALAW_S3_PREFIX=madalaw` (optionnel, préfixe des objets)
+
+Chaque prédiction est stockée comme un objet JSON dans
+`s3://<bucket>/<prefix>/predictions/AAAA-MM-JJ/...json` (sans texte juridique
+brut par défaut). Créer une clé d'application B2 limitée au bucket, en
+lecture/écriture, et garder le bucket privé.
+
+### Page de monitoring en ligne
+
+Une fois `MADALAW_S3_*` configuré (ou en local avec
+`MADALAW_PREDICTION_LOG`), le même service Render expose :
+
+- `GET /monitoring` : page de synthèse (source, dérive détectée, colonnes,
+  bouton « Générer le rapport ») ;
+- `GET /monitoring/report.html` : rapport Evidently complet (HTML) ;
+- `GET /api/v1/monitoring/summary` : dernier résumé JSON ;
+- `POST /api/v1/monitoring/refresh` : régénère le rapport depuis les
+  événements stockés.
+
+Le rapport compare le corpus de référence
+(`models/Training/data/raw/cas.csv`, embarqué dans l'image Docker) aux
+prédictions observées. Les rapports générés sont écrits dans
+`MADALAW_REPORT_DIR` (par défaut `/tmp/madalaw-monitoring`) et restent
+éphémères : ils peuvent être régénérés à tout moment depuis B2.
+
+En ligne de commande, le même script peut générer un rapport ou un workspace
+Evidently local :
 
 ```bash
 pip install -r requirements-docker.txt -r requirements-monitoring.txt
 python monitoring/evidently_report.py \
   --current monitoring/predictions.jsonl
+
+# UI Evidently locale avec historique de runs
+python monitoring/evidently_report.py \
+  --current monitoring/predictions.jsonl \
+  --workspace monitoring/workspace
+evidently ui --workspace monitoring/workspace   # http://localhost:8000
 ```
 
 Options principales : `--reference`, `--current` (CSV ou JSONL),
 `--output` (HTML, défaut `monitoring/reports/drift_report.html`),
-`--summary` (JSON, défaut `monitoring/reports/drift_summary.json`) et
-`--no-text` pour exclure le texte brut de l'analyse. Sans descriptions
-stockées, l'analyse porte automatiquement sur les métriques numériques et
+`--summary` (JSON, défaut `monitoring/reports/drift_summary.json`),
+`--workspace` et `--no-text` pour exclure le texte brut de l'analyse. Sans
+descriptions stockées, l'analyse porte sur les métriques numériques et
 catégorielles (confiance, longueur, catégorie, article).
-
-### UI Evidently (self-hosted, local)
-
-Pour visualiser les runs dans le dashboard Evidently, enregistre le snapshot
-dans un workspace local puis lance l'UI :
-
-```bash
-python monitoring/evidently_report.py \
-  --current monitoring/predictions.jsonl \
-  --workspace monitoring/workspace
-
-evidently ui --workspace monitoring/workspace
-```
-
-L'interface est ensuite disponible sur <http://localhost:8000> (port par
-défaut Evidently).
-
-Sur Render Free, le système de fichiers est éphémère : les fichiers
-`monitoring/` ne sont pas inclus dans l'image Docker et les événements
-doivent être collectés depuis les logs Render ou un stockage externe pour
-être analysés hors ligne.
 
 ## Tests
 

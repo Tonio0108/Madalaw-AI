@@ -1,4 +1,5 @@
-# Dépendances du monitoring ML (Evidently).
+# Dépendances du monitoring ML (Evidently + stockage objet S3/B2).
 # À installer en complément de l'environnement runtime :
 #   pip install -r requirements-docker.txt -r requirements-monitoring.txt
 evidently==0.7.23
+boto3==1.45.10

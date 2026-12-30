@@ -5,6 +5,10 @@ import gradio as gr
 from fastapi import FastAPI
 from gradio import mount_gradio_app
 
+from app.api.monitoring_routes import (
+    api_router as monitoring_api_router,
+    page_router as monitoring_page_router,
+)
 from app.api.routes import router
 from app.services.prediction_service import prediction_service
 from interfacegradio.app import CSS as WEBUI_CSS
@@ -34,6 +38,8 @@ app = FastAPI(
 )
 
 app.include_router(router, prefix="/api/v1")
+app.include_router(monitoring_api_router, prefix="/api/v1")
+app.include_router(monitoring_page_router)
 
 app = mount_gradio_app(
     app,
